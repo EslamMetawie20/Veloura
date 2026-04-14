@@ -61,59 +61,177 @@ const Dove = ({ delay, customY, size = 60 }: { delay: number; customY: number; s
 
 const EnvelopeIntro = ({ onOpen }: { onOpen: () => void }) => {
   const { language, isRtl } = useLanguage();
-  const initials = `${weddingData.couple.groomName[0]}${weddingData.couple.brideName[0]}`;
+  const [isOpening, setIsOpening] = useState(false);
+  
+  // Extract initials from config
+  const groomInitial = weddingData.couple.groomName[0];
+  const brideInitial = weddingData.couple.brideName[0];
+  const initials = isRtl ? `${brideInitial}${groomInitial}` : `${groomInitial}${brideInitial}`;
+
+  const handleOpen = () => {
+    setIsOpening(true);
+    // Sequence: 1. Seal animation (0s) -> 2. Flaps open (0.5s) -> 3. Reveal page (1.5s)
+    setTimeout(onOpen, 2200);
+  };
+
+  const paperTexture = "url('https://www.transparenttextures.com/patterns/floral-paper.png')";
 
   return (
     <motion.div 
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.1, filter: "blur(10px)" }}
-      transition={{ duration: 1.2, ease: "easeInOut" }}
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-[#2A1E1E] overflow-hidden"
+      exit={{ opacity: 0, scale: 1.05, filter: "blur(20px)" }}
+      transition={{ duration: 1.5, ease: [0.43, 0.13, 0.23, 0.96] }}
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-[#1A1414] overflow-hidden"
     >
-      <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/floral-paper.png')]" />
+      {/* Background Ambience */}
+      <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,_#7A1F3D_0%,_transparent_70%)]" />
+      <div className="absolute inset-0 opacity-40 mix-blend-overlay bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')]" />
       
-      <div className="relative w-[90%] max-w-[500px] aspect-[4/3] flex items-center justify-center">
-        {/* Envelope Body */}
-        <div className="absolute inset-0 bg-[#FFF8F3] shadow-2xl rounded-sm border border-[#E8CFC1]/50 flex items-center justify-center overflow-hidden">
-          <div className="absolute top-4 left-4 w-16 h-16 border-t-2 border-l-2 border-[#D4AF37]/20 rounded-tl-xl" />
-          <div className="absolute bottom-4 right-4 w-16 h-16 border-b-2 border-r-2 border-[#D4AF37]/20 rounded-br-xl" />
-          <div className="text-center p-8">
-            <p className="text-[#7A1F3D]/40 text-sm tracking-[0.3em] uppercase mb-2">Formal Invitation</p>
-            <div className="h-[1px] w-12 bg-[#D4AF37]/30 mx-auto mb-4" />
-            <h2 className={`text-[#7A1F3D] text-2xl md:text-3xl ${isRtl ? 'font-arabic-heading' : 'font-english-heading italic'}`}>
-              {weddingData.couple.displayName[language]}
-            </h2>
-          </div>
-        </div>
-
-        {/* Envelope Top Flap */}
-        <div 
-          className="absolute top-0 left-0 w-full h-1/2 bg-[#FFF8F3] origin-top z-10 shadow-md border-x border-t border-[#E8CFC1]/30"
-          style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)" }}
+      <div className="relative w-[95%] max-w-[600px] aspect-[4/3] perspective-1000">
+        {/* Shadow under the envelope */}
+        <motion.div 
+          animate={{ scale: isOpening ? 1.1 : 1, opacity: isOpening ? 0 : 0.4 }}
+          className="absolute -bottom-10 left-1/2 -translate-x-1/2 w-[80%] h-12 bg-black/60 blur-3xl rounded-full" 
         />
 
-        {/* The Wax Seal - Centerpiece */}
-        <div className="absolute z-20">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={onOpen}
-            className="relative flex items-center justify-center"
+        <div className="relative w-full h-full shadow-[0_50px_100px_-20px_rgba(0,0,0,0.7)] rounded-sm overflow-hidden">
+          {/* Back Layer (Invitation visible behind opening flaps) */}
+          <div className="absolute inset-0 bg-[#FFF8F3] flex items-center justify-center">
+             <div className="text-center opacity-20 scale-90">
+                <h2 className="text-[#7A1F3D] text-4xl font-english-heading italic mb-4">The Invitation</h2>
+                <div className="h-[1px] w-24 bg-[#D4AF37] mx-auto" />
+             </div>
+          </div>
+
+          {/* LEFT FLAP */}
+          <motion.div
+            initial={false}
+            animate={{ 
+              rotateY: isOpening ? (isRtl ? 150 : -150) : 0,
+              x: isOpening ? (isRtl ? "80%" : "-80%") : "0%" 
+            }}
+            transition={{ duration: 1.5, delay: 0.6, ease: [0.4, 0, 0.2, 1] }}
+            style={{ 
+              clipPath: "polygon(0 0, 0 100%, 50% 50%)",
+              backgroundImage: paperTexture,
+              transformOrigin: isRtl ? "right center" : "left center"
+            }}
+            className="absolute inset-0 bg-[#F5E6DA] z-30 border-r border-black/5"
+          />
+
+          {/* RIGHT FLAP */}
+          <motion.div
+            initial={false}
+            animate={{ 
+              rotateY: isOpening ? (isRtl ? -150 : 150) : 0,
+              x: isOpening ? (isRtl ? "-80%" : "80%") : "0%"
+            }}
+            transition={{ duration: 1.5, delay: 0.6, ease: [0.4, 0, 0.2, 1] }}
+            style={{ 
+              clipPath: "polygon(100% 0, 100% 100%, 50% 50%)",
+              backgroundImage: paperTexture,
+              transformOrigin: isRtl ? "left center" : "right center"
+            }}
+            className="absolute inset-0 bg-[#F5E6DA] z-30 border-l border-black/5"
+          />
+
+          {/* BOTTOM FLAP */}
+          <motion.div
+            initial={false}
+            animate={{ 
+              rotateX: isOpening ? -140 : 0,
+              y: isOpening ? "80%" : "0%"
+            }}
+            transition={{ duration: 1.5, delay: 0.8, ease: [0.4, 0, 0.2, 1] }}
+            style={{ 
+              clipPath: "polygon(0 100%, 100% 100%, 50% 50%)",
+              backgroundImage: paperTexture,
+              transformOrigin: "bottom center"
+            }}
+            className="absolute inset-0 bg-[#EBD9CD] z-40 border-t border-black/5 shadow-[0_-10px_20px_rgba(0,0,0,0.1)]"
+          />
+
+          {/* TOP FLAP (The one that closes over others) */}
+          <motion.div
+            initial={false}
+            animate={{ 
+              rotateX: isOpening ? 160 : 0,
+              y: isOpening ? "-90%" : "0%",
+              zIndex: isOpening ? 10 : 50
+            }}
+            transition={{ duration: 1.2, delay: 0.4, ease: [0.4, 0, 0.2, 1] }}
+            style={{ 
+              clipPath: "polygon(0 0, 100% 0, 50% 50%)",
+              backgroundImage: paperTexture,
+              transformOrigin: "top center"
+            }}
+            className="absolute inset-0 bg-[#FFF8F3] z-50 shadow-[0_15px_30px_rgba(0,0,0,0.2)]"
           >
-            <div className="w-24 h-24 md:w-32 md:h-32 bg-[#7A1F3D] rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex items-center justify-center border-4 border-[#D4AF37]/30 relative">
-              <div className="text-[#D4AF37] text-3xl md:text-4xl font-black tracking-tighter">
-                {initials}
+            {/* Elegant Embossing on Top Flap */}
+            <div className="absolute top-[15%] left-1/2 -translate-x-1/2 opacity-10 pointer-events-none">
+              <div className="w-32 h-32 border border-[#7A1F3D] rotate-45 flex items-center justify-center">
+                <div className="w-24 h-24 border border-[#7A1F3D]" />
               </div>
-              <div className="absolute inset-2 border border-[#D4AF37]/20 rounded-full" />
             </div>
-            <motion.div 
-              animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.6, 0.3] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="absolute -inset-4 border-2 border-[#D4AF37]/20 rounded-full"
-            />
-          </motion.button>
+          </motion.div>
+
+          {/* THE SEAL - Interaction Point */}
+          <div className="absolute inset-0 flex items-center justify-center z-[60]">
+            <motion.div
+              animate={isOpening ? { 
+                scale: [1, 1.2, 0.8],
+                opacity: [1, 1, 0],
+                rotate: [0, 5, -5],
+                y: [0, -20, 100]
+              } : { 
+                scale: 1,
+                rotate: 0
+              }}
+              transition={{ duration: 0.8, ease: "backIn" }}
+            >
+              <motion.button
+                whileHover={{ scale: 1.05, rotate: 2 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={handleOpen}
+                disabled={isOpening}
+                className="relative group pointer-events-auto"
+              >
+                {/* Wax Seal Outer Ring */}
+                <div className="w-28 h-28 md:w-36 md:h-36 bg-[#7A1F3D] rounded-full shadow-[0_15px_40px_rgba(0,0,0,0.6),inset_0_2px_10px_rgba(255,255,255,0.2)] border-2 border-[#D4AF37]/40 flex items-center justify-center overflow-hidden">
+                  {/* Subtle Wax Texture */}
+                  <div className="absolute inset-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/granite-rose.png')] pointer-events-none" />
+                  
+                  {/* Gold Monogram */}
+                  <div className="relative z-10 text-center">
+                    <div className="text-[#D4AF37] text-4xl md:text-5xl font-english-heading font-black tracking-tighter drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
+                      {initials}
+                    </div>
+                    <div className="h-[1px] w-12 bg-[#D4AF37]/50 mx-auto mt-1" />
+                  </div>
+
+                  {/* Embossed inner circle */}
+                  <div className="absolute inset-3 border border-[#D4AF37]/20 rounded-full pointer-events-none" />
+                </div>
+
+                {/* Glow behind seal */}
+                <motion.div 
+                  animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
+                  transition={{ duration: 3, repeat: Infinity }}
+                  className="absolute -inset-6 bg-[#D4AF37]/20 blur-2xl rounded-full -z-10"
+                />
+              </motion.button>
+            </motion.div>
+          </div>
         </div>
       </div>
+
+      {/* Instructions for user */}
+      <motion.p
+        animate={{ opacity: isOpening ? 0 : 0.6, y: isOpening ? 20 : 0 }}
+        className="absolute bottom-12 text-[#D4AF37] text-sm tracking-[0.4em] uppercase font-bold"
+      >
+        {isRtl ? 'انقر لفتح الدعوة' : 'Tap to open invitation'}
+      </motion.p>
     </motion.div>
   );
 };
