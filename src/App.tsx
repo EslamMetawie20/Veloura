@@ -352,6 +352,7 @@ function MainContent() {
 }
 
 function App() {
+  console.log("App component rendering...");
   return (
     <LanguageProvider>
       <MainContent />
