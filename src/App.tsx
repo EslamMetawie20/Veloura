@@ -34,39 +34,99 @@ const Dove = ({ delay, customY, size = 60 }: { delay: number; customY: number; s
     }}
     className="absolute z-20 pointer-events-none"
   >
-    <motion.svg 
-      width={size} 
-      height={size} 
-      viewBox="0 0 100 100" 
-      className="drop-shadow-2xl"
-    >
+    <svg width={size} height={size} viewBox="0 0 100 100" className="drop-shadow-2xl overflow-visible">
       <g fill="#D4AF37" fillOpacity="0.6">
+        {/* Dove Body */}
         <path d="M50 50 C60 45 75 45 85 40 C75 50 60 55 50 50 Z" />
+        
+        {/* Left Wing */}
         <motion.path
-          animate={{ d: ["M50 50 C30 20 10 30 5 45 C15 45 35 45 50 50", "M50 50 C30 70 10 60 5 45 C15 45 35 45 50 50"] }}
+          d="M50 50 C30 20 10 30 5 45 C15 45 35 45 50 50 Z"
+          style={{ originX: "50px", originY: "50px" }}
+          animate={{ scaleY: [1, -0.5, 1], rotateZ: [0, 10, 0] }}
           transition={{ duration: 0.8, repeat: Infinity, ease: "easeInOut" }}
         />
+        
+        {/* Right Wing */}
         <motion.path
-          animate={{ d: ["M50 50 C70 20 90 30 95 45 C85 45 65 45 50 50", "M50 50 C70 70 90 60 95 45 C85 45 65 45 50 50"] }}
+          d="M50 50 C70 20 90 30 95 45 C85 45 65 45 50 50 Z"
+          style={{ originX: "50px", originY: "50px" }}
+          animate={{ scaleY: [1, -0.5, 1], rotateZ: [0, -10, 0] }}
           transition={{ duration: 0.8, repeat: Infinity, ease: "easeInOut", delay: 0.1 }}
         />
       </g>
-    </motion.svg>
+    </svg>
   </motion.div>
 );
+
+const EnvelopeIntro = ({ onOpen }: { onOpen: () => void }) => {
+  const { language, isRtl } = useLanguage();
+  const initials = `${weddingData.couple.groomName[0]}${weddingData.couple.brideName[0]}`;
+
+  return (
+    <motion.div 
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0, scale: 1.1, filter: "blur(10px)" }}
+      transition={{ duration: 1.2, ease: "easeInOut" }}
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-[#2A1E1E] overflow-hidden"
+    >
+      <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/floral-paper.png')]" />
+      
+      <div className="relative w-[90%] max-w-[500px] aspect-[4/3] flex items-center justify-center">
+        {/* Envelope Body */}
+        <div className="absolute inset-0 bg-[#FFF8F3] shadow-2xl rounded-sm border border-[#E8CFC1]/50 flex items-center justify-center overflow-hidden">
+          <div className="absolute top-4 left-4 w-16 h-16 border-t-2 border-l-2 border-[#D4AF37]/20 rounded-tl-xl" />
+          <div className="absolute bottom-4 right-4 w-16 h-16 border-b-2 border-r-2 border-[#D4AF37]/20 rounded-br-xl" />
+          <div className="text-center p-8">
+            <p className="text-[#7A1F3D]/40 text-sm tracking-[0.3em] uppercase mb-2">Formal Invitation</p>
+            <div className="h-[1px] w-12 bg-[#D4AF37]/30 mx-auto mb-4" />
+            <h2 className={`text-[#7A1F3D] text-2xl md:text-3xl ${isRtl ? 'font-arabic-heading' : 'font-english-heading italic'}`}>
+              {weddingData.couple.displayName[language]}
+            </h2>
+          </div>
+        </div>
+
+        {/* Envelope Top Flap */}
+        <div 
+          className="absolute top-0 left-0 w-full h-1/2 bg-[#FFF8F3] origin-top z-10 shadow-md border-x border-t border-[#E8CFC1]/30"
+          style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)" }}
+        />
+
+        {/* The Wax Seal - Centerpiece */}
+        <div className="absolute z-20">
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={onOpen}
+            className="relative flex items-center justify-center"
+          >
+            <div className="w-24 h-24 md:w-32 md:h-32 bg-[#7A1F3D] rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex items-center justify-center border-4 border-[#D4AF37]/30 relative">
+              <div className="text-[#D4AF37] text-3xl md:text-4xl font-black tracking-tighter">
+                {initials}
+              </div>
+              <div className="absolute inset-2 border border-[#D4AF37]/20 rounded-full" />
+            </div>
+            <motion.div 
+              animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.6, 0.3] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="absolute -inset-4 border-2 border-[#D4AF37]/20 rounded-full"
+            />
+          </motion.button>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
 
 const Hero = () => {
   const { language, isRtl } = useLanguage();
 
   return (
     <section className="relative h-screen w-full overflow-hidden flex items-center justify-center text-center bg-[#FFF8F3]">
-      {/* Royal Background with Wine-Red Glow and Texture */}
       <div className="absolute inset-0 z-0">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,_rgba(212,175,55,0.2)_0%,_rgba(255,248,243,1)_70%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom,_rgba(122,31,61,0.08)_0%,_transparent_50%)]" />
         <div className="absolute inset-0 opacity-[0.04] bg-[url('https://www.transparenttextures.com/patterns/cream-paper.png')]" />
-        
-        {/* Floating Golden Particles */}
         {[...Array(20)].map((_, i) => (
           <motion.div
             key={i}
@@ -79,7 +139,6 @@ const Hero = () => {
         ))}
       </div>
 
-      {/* Doves in Soft Gold */}
       <Dove delay={0} customY={180} size={85} />
       <Dove delay={6} customY={480} size={55} />
       <Dove delay={12} customY={280} size={70} />
@@ -100,17 +159,14 @@ const Hero = () => {
           <h2 className={`text-[#D4AF37] text-xl md:text-2xl mb-6 tracking-[0.6em] uppercase font-bold ${isRtl ? 'font-arabic-heading' : 'font-english-heading italic'}`}>
             {weddingData.event.type[language]}
           </h2>
-          
-          <h1 className={`text-[#7A1F3D] text-7xl md:text-[11rem] mb-10 leading-none drop-shadow-[0_2px_2px_rgba(212,175,55,0.3)] ${isRtl ? 'font-arabic-heading' : 'font-english-heading'}`}>
+          <h1 className={`text-[#7A1F3D] text-7xl md:text-[11rem] mb-10 leading-none ${isRtl ? 'font-arabic-heading' : 'font-english-heading'}`}>
             {weddingData.couple.displayName[language]}
           </h1>
-
           <p className={`text-[#2A1E1E]/80 text-2xl md:text-4xl max-w-3xl mx-auto mb-20 tracking-wide ${isRtl ? 'font-arabic-body' : 'font-english-body italic'}`}>
             {weddingData.hero.subtitle[language]}
           </p>
-
           <motion.button
-            whileHover={{ scale: 1.05, backgroundColor: "#D4AF37", color: "#FFF8F3", boxShadow: "0 15px 40px rgba(212, 175, 55, 0.3)" }}
+            whileHover={{ scale: 1.05, backgroundColor: "#D4AF37", color: "#FFF8F3" }}
             whileTap={{ scale: 0.98 }}
             onClick={() => document.getElementById('story')?.scrollIntoView({ behavior: 'smooth' })}
             className="bg-[#7A1F3D] text-white px-16 py-6 rounded-full font-black text-xl tracking-[0.2em] shadow-2xl transition-all duration-500 uppercase"
@@ -120,7 +176,6 @@ const Hero = () => {
         </div>
       </motion.div>
 
-      {/* Elegant Scroll Down Line */}
       <motion.div 
         animate={{ height: ["40px", "80px", "40px"] }}
         transition={{ duration: 3, repeat: Infinity }}
@@ -148,7 +203,6 @@ const VenueDetails = () => {
   const { language, isRtl } = useLanguage();
   return (
     <SectionWrapper className="bg-[#FFF8F3] relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-full opacity-[0.02] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/floral-paper.png')]" />
       <div className={`grid md:grid-cols-2 gap-16 items-center ${isRtl ? 'text-right' : 'text-left'}`}>
         <div className="space-y-10 relative z-10">
           <h3 className={`text-[#7A1F3D] text-4xl md:text-5xl ${isRtl ? 'font-arabic-heading' : 'font-english-heading italic'}`}>
@@ -173,7 +227,7 @@ const VenueDetails = () => {
             <div className={`flex items-start gap-6 ${isRtl ? 'flex-row-reverse' : ''}`}>
               <Clock className="text-[#D4AF37] shrink-0" size={32} />
               <div>
-                <p className="font-bold text-2xl text-[#7A1F3D]">{weddingData.event.time[language]}</p>
+                <p className="font-bold text-xl text-[#7A1F3D]">{weddingData.event.time[language]}</p>
               </div>
             </div>
           </div>
@@ -183,7 +237,7 @@ const VenueDetails = () => {
             rel="noopener noreferrer"
             className="inline-block bg-[#D4AF37] text-[#7A1F3D] px-10 py-4 rounded-xl hover:bg-[#7A1F3D] hover:text-white transition-all duration-500 font-bold shadow-xl text-lg uppercase tracking-widest"
           >
-            {isRtl ? 'فتح في خرائط جوجل' : 'Open in Google Maps'}
+            {isRtl ? 'فتح in خرائط جوجل' : 'Open in Google Maps'}
           </a>
         </div>
         <div className="h-[450px] bg-white rounded-3xl shadow-2xl border-8 border-white overflow-hidden relative group">
@@ -210,7 +264,7 @@ const Timeline = () => {
       <div className={`relative ${isRtl ? 'border-r-2 pr-8 mr-4' : 'border-l-2 pl-8 ml-4'} border-[#D4AF37]/30 md:ml-0 md:mr-0 md:border-l-0 md:border-r-0`}>
         {weddingData.timeline.map((item, index) => (
           <div key={index} className={`mb-16 relative flex items-center md:justify-between ${index % 2 === 0 ? 'md:flex-row-reverse' : ''}`}>
-             <div className={`absolute ${isRtl ? 'right-[-41px] md:right-1/2 md:mr-[-10px]' : 'left-[-41px] md:left-1/2 md:ml-[-10px]'} w-5 h-5 rounded-full bg-[#7A1F3D] ring-4 ring-[#FFF8F3] z-10 shadow-lg`} />
+             <div className={`absolute ${isRtl ? 'right-[-41px] md:right-1/2 md:mr-[-10px]' : 'left-[-41px] md:left-1/2 md:ml-[-8px]'} w-5 h-5 rounded-full bg-[#7A1F3D] ring-4 ring-[#FFF8F3] z-10 shadow-lg`} />
              <div className={`md:w-[42%] p-10 bg-[#FFF8F3] rounded-[2.5rem] shadow-xl hover:shadow-2xl transition-all duration-500 border border-[#D4AF37]/10 ${index % 2 === 0 ? (isRtl ? 'text-right md:text-left' : 'text-left md:text-right') : (isRtl ? 'text-right' : 'text-left')}`}>
                <span className="text-[#D4AF37] font-black text-2xl block mb-3 uppercase tracking-tighter">{item.time[language]}</span>
                <h4 className="text-[#7A1F3D] text-3xl font-bold mb-3">{item.title[language]}</h4>
@@ -234,7 +288,7 @@ const RSVP = () => {
       <p className={`text-[#FFF8F3]/80 text-2xl md:text-3xl mb-16 max-w-2xl mx-auto ${isRtl ? 'font-arabic-body' : 'font-english-body'}`}>
         {language === 'en' 
           ? 'We would be honored to celebrate our special day with you.'
-          : 'نتشرف جداً بحضوركم ومشاركتنا فرحتنا في هذا اليوم المميز.'}
+          : 'نتشرف جداً بحضوركم ومشاركتنا فرحتنا in هذا اليوم المميز.'}
       </p>
       <motion.a
         whileHover={{ scale: 1.05, boxShadow: "0 20px 50px rgba(0,0,0,0.4)" }}
@@ -252,32 +306,47 @@ const RSVP = () => {
 
 function MainContent() {
   const { language, setLanguage, isRtl } = useLanguage();
-  return (
-    <div className="min-h-screen bg-[#FFF8F3] selection:bg-[#7A1F3D] selection:text-white">
-      {/* GLOBAL LANGUAGE TOGGLE - FIXED TOP RIGHT */}
-      <div className="fixed top-8 right-8 z-[100] pointer-events-auto">
-        <motion.button 
-          whileHover={{ scale: 1.1, rotate: 5 }}
-          whileTap={{ scale: 0.9 }}
-          onClick={() => setLanguage(language === 'en' ? 'ar' : 'en')} 
-          className="flex items-center gap-3 bg-[#7A1F3D] text-[#D4AF37] px-6 py-3 rounded-full shadow-[0_10px_30px_rgba(122,31,61,0.3)] font-black text-sm tracking-[0.2em] border border-[#D4AF37]/30"
-        >
-          <Globe size={20} />
-          <span>{language === 'en' ? 'العربية' : 'ENGLISH'}</span>
-        </motion.button>
-      </div>
+  const [isInvitationOpen, setIsInvitationOpen] = useState(false);
 
-      <Hero />
-      <Story />
-      <VenueDetails />
-      <Timeline />
-      <RSVP />
-      
-      <footer className="py-24 text-center border-t border-[#D4AF37]/20 bg-white/30">
-        <p className={`text-[#7A1F3D]/40 text-xl ${isRtl ? 'font-arabic-body' : 'font-english-body'}`}>
-          © 2026 {weddingData.couple.displayName[language]} | Created with Ducky
-        </p>
-      </footer>
+  return (
+    <div className="min-h-screen bg-[#FFF8F3] selection:bg-[#7A1F3D] selection:text-white overflow-x-hidden">
+      <AnimatePresence mode="wait">
+        {!isInvitationOpen && (
+          <EnvelopeIntro key="envelope" onOpen={() => setIsInvitationOpen(true)} />
+        )}
+      </AnimatePresence>
+
+      <div style={{ display: isInvitationOpen ? 'block' : 'none' }}>
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: isInvitationOpen ? 1 : 0 }}
+          transition={{ duration: 1.5 }}
+        >
+          <div className="fixed top-8 right-8 z-[100] pointer-events-auto">
+            <motion.button 
+              whileHover={{ scale: 1.1, rotate: 5 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setLanguage(language === 'en' ? 'ar' : 'en')} 
+              className="flex items-center gap-3 bg-[#7A1F3D] text-[#D4AF37] px-6 py-3 rounded-full shadow-[0_10px_30px_rgba(122,31,61,0.3)] font-black text-sm tracking-[0.2em] border border-[#D4AF37]/30"
+            >
+              <Globe size={20} />
+              <span>{language === 'en' ? 'العربية' : 'ENGLISH'}</span>
+            </motion.button>
+          </div>
+
+          <Hero />
+          <Story />
+          <VenueDetails />
+          <Timeline />
+          <RSVP />
+          
+          <footer className="py-24 text-center border-t border-[#D4AF37]/20 bg-white/30">
+            <p className={`text-[#7A1F3D]/40 text-xl ${isRtl ? 'font-arabic-body' : 'font-english-body'}`}>
+              © 2026 {weddingData.couple.displayName[language]} | Created with Ducky
+            </p>
+          </footer>
+        </motion.div>
+      </div>
     </div>
   );
 }
