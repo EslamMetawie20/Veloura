@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply transition-colors duration-500 overflow-x-hidden;
+  }
+}
+
+.font-english-heading { font-family: 'Cormorant Garamond', serif; }
+.font-english-body { font-family: 'Lora', serif; }
+.font-arabic-heading { font-family: 'Aref Ruqaa', serif; }
+.font-arabic-body { font-family: 'Noto Naskh Arabic', serif; }
