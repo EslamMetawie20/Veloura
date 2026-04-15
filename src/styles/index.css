@@ -2,11 +2,74 @@
 
 @layer base {
   body {
-    @apply transition-colors duration-500 overflow-x-hidden;
+    @apply transition-colors duration-500 overflow-x-hidden bg-[#2D0A14] text-[#FFF8F3];
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background-color: #D4AF37;
+    color: #2D0A14;
   }
 }
 
+@layer components {
+  .luxury-glass {
+    @apply bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)];
+  }
+  
+  .luxury-card-ivory {
+    @apply bg-[#FFF8F3] text-[#2D0A14] border border-[#D4AF37]/30 rounded-[3rem] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.5)];
+  }
+
+  .gold-text {
+    @apply bg-clip-text text-transparent bg-[linear-gradient(to_right,#B8860B,#E6C35C,#D4AF37,#8B6D1B)];
+  }
+
+  .gold-glow {
+    @apply drop-shadow-[0_0_15px_rgba(212,175,55,0.4)];
+  }
+}
+
+/* Typography */
 .font-english-heading { font-family: 'Cormorant Garamond', serif; }
 .font-english-body { font-family: 'Lora', serif; }
 .font-arabic-heading { font-family: 'Aref Ruqaa', serif; }
 .font-arabic-body { font-family: 'Noto Naskh Arabic', serif; }
+
+/* Textures */
+.pattern-arabesque {
+  background-image: url("https://www.transparenttextures.com/patterns/arabesque.png");
+}
+
+.pattern-paper-ivory {
+  background-image: url("https://www.transparenttextures.com/patterns/cream-paper.png");
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #1A050B; }
+::-webkit-scrollbar-thumb { 
+  background: linear-gradient(to bottom, #D4AF37, #B8860B);
+  border-radius: 10px; 
+}
+
+/* Animations */
+@keyframes soft-float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-20px) rotate(2deg); }
+}
+.animate-soft-float {
+  animation: soft-float 8s ease-in-out infinite;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(0.95); }
+}
+.animate-flicker {
+  animation: flicker 3s ease-in-out infinite;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
