@@ -1,266 +1,198 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 interface HeartScratchCardProps {
-  onComplete?: () => void;
-  isRevealed?: boolean;
   children: React.ReactNode;
+  onThresholdReached?: () => void;
 }
 
 export const HeartScratchCard: React.FC<HeartScratchCardProps> = ({ 
-  onComplete, 
-  isRevealed = false,
-  children 
+  children,
+  onThresholdReached
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [isInitialized, setIsInitialized] = useState(false);
-  const [scratchedPercentage, setScratchedPercentage] = useState(0);
   const [isScratching, setIsScratching] = useState(false);
-  const [particles, setParticles] = useState<{ id: number; x: number; y: number; size: number; color: string }[]>([]);
+  const [thresholdMet, setThresholdMet] = useState(false);
+  const lastCheckTime = useRef(0);
 
-  // Draw heart path
-  const drawHeart = (ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) => {
+  // A refined "classic" symmetrical heart shape path (normalized 100x100)
+  // Bounding box: X(5 to 95), Y(10 to 95). Center: X=50, Y=52.5
+  const HEART_PATH_DATA = "M50,25 C45,10 5,10 5,40 C5,70 50,95 50,95 C50,95 95,70 95,40 C95,10 55,10 50,25 Z";
+
+  const drawHeartPath = (ctx: CanvasRenderingContext2D, scale: number) => {
     ctx.beginPath();
-    const topCurveHeight = height * 0.3;
-    ctx.moveTo(x, y + topCurveHeight);
-    // Top left curve
-    ctx.bezierCurveTo(
-      x, y, 
-      x - width / 2, y, 
-      x - width / 2, y + topCurveHeight
-    );
-    // Bottom left curve
-    ctx.bezierCurveTo(
-      x - width / 2, y + (height + topCurveHeight) / 2, 
-      x, y + (height + topCurveHeight) / 2, 
-      x, y + height
-    );
-    // Bottom right curve
-    ctx.bezierCurveTo(
-      x, y + (height + topCurveHeight) / 2, 
-      x + width / 2, y + (height + topCurveHeight) / 2, 
-      x + width / 2, y + topCurveHeight
-    );
-    // Top right curve
-    ctx.bezierCurveTo(
-      x + width / 2, y, 
-      x, y, 
-      x, y + topCurveHeight
-    );
+    ctx.moveTo(50 * scale, 25 * scale);
+    ctx.bezierCurveTo(45 * scale, 10 * scale, 5 * scale, 10 * scale, 5 * scale, 40 * scale);
+    ctx.bezierCurveTo(5 * scale, 70 * scale, 50 * scale, 95 * scale, 50 * scale, 95 * scale);
+    ctx.bezierCurveTo(50 * scale, 95 * scale, 95 * scale, 70 * scale, 95 * scale, 40 * scale);
+    ctx.bezierCurveTo(95 * scale, 10 * scale, 55 * scale, 10 * scale, 50 * scale, 25 * scale);
     ctx.closePath();
   };
 
   useEffect(() => {
-    if (isRevealed || !canvasRef.current || !containerRef.current) return;
-
     const canvas = canvasRef.current;
+    if (!canvas || !containerRef.current) return;
+
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
-    const resizeCanvas = () => {
-      const rect = containerRef.current?.getBoundingClientRect();
-      if (rect) {
-        canvas.width = rect.width;
-        canvas.height = rect.height;
-        initCanvas();
-      }
-    };
-
     const initCanvas = () => {
-      const w = canvas.width;
-      const h = canvas.height;
+      const rect = containerRef.current!.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
       
-      // Clear
-      ctx.clearRect(0, 0, w, h);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
 
-      // Create Gold Foil Base
-      const gradient = ctx.createLinearGradient(0, 0, w, h);
+      const scale = rect.width / 100;
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      // 1. Draw Gold Foil Masked to Heart
+      ctx.save();
+      drawHeartPath(ctx, scale);
+      ctx.clip();
+
+      const gradient = ctx.createLinearGradient(0, 0, rect.width, rect.height);
       gradient.addColorStop(0, '#BF953F');
-      gradient.addColorStop(0.25, '#FCF6BA');
-      gradient.addColorStop(0.5, '#B38728');
-      gradient.addColorStop(0.75, '#FBF5B7');
-      gradient.addColorStop(1, '#AA8A2E');
-
+      gradient.addColorStop(0.2, '#FCF6BA');
+      gradient.addColorStop(0.4, '#B38728');
+      gradient.addColorStop(0.6, '#FBF5B7');
+      gradient.addColorStop(0.8, '#AA8A2E');
+      gradient.addColorStop(1, '#B38728');
+      
       ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillRect(0, 0, rect.width, rect.height);
 
-      // Add Texture / Grain
-      ctx.globalAlpha = 0.2;
-      for (let i = 0; i < 10000; i++) {
-        const x = Math.random() * w;
-        const y = Math.random() * h;
-        const size = Math.random() * 2;
-        ctx.fillStyle = i % 2 === 0 ? '#FFFFFF' : '#000000';
-        ctx.fillRect(x, y, size, size);
+      ctx.globalAlpha = 0.4;
+      for (let i = 0; i < 4000; i++) {
+        const gx = Math.random() * rect.width;
+        const gy = Math.random() * rect.height;
+        ctx.fillStyle = Math.random() > 0.5 ? '#FFF' : '#D4AF37';
+        ctx.fillRect(gx, gy, 1, 1);
       }
-      ctx.globalAlpha = 1.0;
-
-      // Add Sparkles
-      for (let i = 0; i < 150; i++) {
-        const x = Math.random() * w;
-        const y = Math.random() * h;
-        const size = Math.random() * 3;
-        ctx.fillStyle = '#FFF';
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = '#FCF6BA';
-        ctx.beginPath();
-        ctx.arc(x, y, size / 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.shadowBlur = 0;
-
-      // Masking to heart shape
-      ctx.globalCompositeOperation = 'destination-in';
-      drawHeart(ctx, w / 2, h / 4, w * 0.8, h * 0.7);
-      ctx.fill();
-      
-      // Reset composite for scratching
-      ctx.globalCompositeOperation = 'source-over';
-      
-      setIsInitialized(true);
+      ctx.restore();
     };
 
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    initCanvas();
+    window.addEventListener('resize', initCanvas);
+    return () => window.removeEventListener('resize', initCanvas);
+  }, []);
 
-    return () => window.removeEventListener('resize', resizeCanvas);
-  }, [isRevealed]);
+  const handlePointerDown = (e: React.PointerEvent) => {
+    setIsScratching(true);
+    scratch(e);
+  };
 
-  const scratch = (x: number, y: number) => {
-    if (isRevealed || !canvasRef.current) return;
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isScratching) return;
+    scratch(e);
+  };
+
+  const handlePointerUp = () => setIsScratching(false);
+
+  const scratch = (e: React.PointerEvent) => {
     const canvas = canvasRef.current;
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
 
     ctx.globalCompositeOperation = 'destination-out';
     ctx.beginPath();
     ctx.arc(x, y, 25, 0, Math.PI * 2);
     ctx.fill();
 
-    // Create particles
-    const newParticles = Array.from({ length: 3 }).map(() => ({
-      id: Math.random(),
-      x,
-      y,
-      size: Math.random() * 4 + 2,
-      color: Math.random() > 0.5 ? '#D4AF37' : '#F1D382'
-    }));
-    setParticles(prev => [...prev, ...newParticles].slice(-50));
-
-    // Calculate percentage
     checkPercentage();
   };
 
-  const lastCheckTime = useRef(0);
   const checkPercentage = () => {
-    if (isRevealed || !canvasRef.current) return;
-    
+    if (thresholdMet) return;
     const now = Date.now();
-    if (now - lastCheckTime.current < 100) return; // Only check every 100ms
+    if (now - lastCheckTime.current < 400) return;
     lastCheckTime.current = now;
 
     const canvas = canvasRef.current;
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const imageData = ctx.getImageData(0, 0, rect.width * dpr, rect.height * dpr);
     const pixels = imageData.data;
     let transparent = 0;
-    for (let i = 0; i < pixels.length; i += 4) {
-      if (pixels[i + 3] < 128) transparent++;
-    }
-    const percentage = (transparent / (pixels.length / 4)) * 100;
     
-    // Adjust percentage based on the heart area (roughly 50% of canvas is the heart)
-    // If we reach a high enough percentage of the heart being scratched, reveal all
-    if (percentage > 35 && !isRevealed) {
-      onComplete?.();
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] === 0) transparent++;
     }
-  };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isScratching) return;
-    const rect = canvasRef.current?.getBoundingClientRect();
-    if (rect) {
-      scratch(e.clientX - rect.left, e.clientY - rect.top);
-    }
-  };
+    const totalPixels = pixels.length / 4;
+    const transparencyRatio = (transparent / totalPixels);
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    const rect = canvasRef.current?.getBoundingClientRect();
-    if (rect && e.touches[0]) {
-      scratch(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+    // Trigger at ~80% of heart area
+    if (transparencyRatio > 0.32) {
+      setThresholdMet(true);
+      onThresholdReached?.();
     }
   };
 
   return (
-    <div className="relative w-full max-w-[400px] aspect-[4/5] mx-auto" ref={containerRef}>
-      {/* Revealed Content */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="w-full h-full flex items-center justify-center p-8">
+    <div className="relative w-full aspect-square max-w-[600px] mx-auto flex items-center justify-center select-none" ref={containerRef}>
+      <svg width="0" height="0" className="absolute">
+        <defs>
+          <clipPath id="heartClip" clipPathUnits="objectBoundingBox">
+            <path d="M0.5,0.25 C0.45,0.1 0.05,0.1 0.05,0.4 C0.05,0.7 0.5,0.95 0.5,0.95 C0.5,0.95 0.95,0.7 0.95,0.4 C0.95,0.1 0.55,0.1 0.5,0.25 Z" />
+          </clipPath>
+        </defs>
+      </svg>
+
+      {/* Hidden Content Layer */}
+      <div 
+        className="absolute inset-0 flex items-center justify-center pointer-events-none z-0"
+        style={{ clipPath: 'url(#heartClip)' }}
+      >
+        <div className="w-[85%] h-[85%] flex items-center justify-center text-center">
           {children}
         </div>
       </div>
 
-      {/* Heart Outline (always visible behind or above) */}
-      <svg 
-        className="absolute inset-0 w-full h-full pointer-events-none z-10" 
-        viewBox="0 0 400 500"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path 
-          d="M200 150 C 200 100, 40 100, 40 250 C 40 375, 200 375, 200 500 C 200 375, 360 375, 360 250 C 360 100, 200 100, 200 150 Z" 
-          stroke="#D4AF37" 
-          strokeWidth="2"
-          strokeDasharray="5 5"
-          opacity={isRevealed ? 0 : 0.5}
-        />
-      </svg>
-
-      {/* Scratch Canvas */}
-      <AnimatePresence>
-        {!isRevealed && (
-          <motion.canvas
-            ref={canvasRef}
-            exit={{ opacity: 0, transition: { duration: 1 } }}
-            onMouseDown={() => setIsScratching(true)}
-            onMouseUp={() => setIsScratching(false)}
-            onMouseLeave={() => setIsScratching(false)}
-            onMouseMove={handleMouseMove}
-            onTouchStart={() => setIsScratching(true)}
-            onTouchEnd={() => setIsScratching(false)}
-            onTouchMove={handleTouchMove}
-            className="absolute inset-0 w-full h-full cursor-crosshair z-20"
-            style={{ touchAction: 'none' }}
+      {/* Dashed Heart Outline - TIGHT HUG (1-2px gap) */}
+      <div className="absolute inset-0 w-full h-full pointer-events-none z-10 flex items-center justify-center">
+        <svg 
+          className="w-full h-full" 
+          viewBox="0 0 100 100"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <path 
+            d={HEART_PATH_DATA} 
+            stroke="#D4AF37" 
+            strokeWidth="0.8"
+            strokeDasharray="2 2"
+            fill="none"
+            /* 
+              TIGHT OFFSET FIX:
+              - Using scale(1.008) instead of scale(1.02) to achieve ~1.5px gap on a 500px canvas.
+              - Scaling around the visual center (50, 52.5) instead of (50, 50) for perfect alignment.
+            */
+            transform="translate(50, 52.5) scale(1.008) translate(-50, -52.5)"
+            opacity="0.8"
           />
-        )}
-      </AnimatePresence>
+        </svg>
+      </div>
 
-      {/* Particles Effect */}
-      {particles.map(p => (
-        <motion.div
-          key={p.id}
-          initial={{ x: p.x, y: p.y, opacity: 1, scale: 1 }}
-          animate={{ 
-            y: p.y + 100, 
-            x: p.x + (Math.random() - 0.5) * 50, 
-            opacity: 0, 
-            scale: 0,
-            rotate: Math.random() * 360
-          }}
-          transition={{ duration: 1.5, ease: "easeOut" }}
-          className="absolute pointer-events-none z-30"
-          style={{ 
-            width: p.size, 
-            height: p.size, 
-            backgroundColor: p.color,
-            borderRadius: '2px',
-            boxShadow: '0 0 10px #F1D382'
-          }}
-        />
-      ))}
+      {/* Scratch Canvas Overlay */}
+      <canvas
+        ref={canvasRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerUp}
+        className="absolute inset-0 w-full h-full cursor-crosshair z-20"
+        style={{ touchAction: 'none' }}
+      />
     </div>
   );
 };
