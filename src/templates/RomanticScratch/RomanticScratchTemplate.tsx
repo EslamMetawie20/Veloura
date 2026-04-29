@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HeartScratchCard } from './components/HeartScratchCard';
-import { CTAButtons } from './components/CTAButtons';
 import { InvitationConfig } from '../../types/invitation';
 
 interface RomanticScratchTemplateProps {
@@ -10,21 +9,9 @@ interface RomanticScratchTemplateProps {
 
 export const RomanticScratchTemplate: React.FC<RomanticScratchTemplateProps> = ({ config }) => {
   const [isRevealed, setIsRevealed] = useState(false);
-  const [showDemoToggle, setShowDemoToggle] = useState(true);
 
   const handleScratchComplete = () => {
     setIsRevealed(true);
-  };
-
-  const handleRSVP = () => {
-    if (config.rsvp.whatsappNumber) {
-      const message = encodeURIComponent(config.rsvp.whatsappMessage.en);
-      window.open(`https://wa.me/${config.rsvp.whatsappNumber}?text=${message}`, '_blank');
-    }
-  };
-
-  const handleMoreDetails = () => {
-    alert("Scroll down for more details (to be implemented)");
   };
 
   return (
@@ -36,18 +23,21 @@ export const RomanticScratchTemplate: React.FC<RomanticScratchTemplateProps> = (
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative z-10 w-full max-w-2xl flex flex-col items-center text-center space-y-8"
+        className="relative z-10 w-full max-w-2xl flex flex-col items-center text-center space-y-12"
       >
         {/* Header Section */}
-        <div className="space-y-2">
+        <div className="space-y-4">
           <motion.h2 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.5 }}
-            className="text-lg uppercase tracking-[0.3em] text-[#D4AF37] font-medium"
+            className="text-lg md:text-xl uppercase tracking-[0.4em] text-[#D4AF37] font-medium"
           >
             Save the Date
           </motion.h2>
+          
+          {/* Couple names are always visible in the title as per prompt "Title: 'Save the Date', Couple name: 'Malak & Abdalla', Date: '24.5.2026'" */}
+          {/* AND also revealed under the scratch layer as per "Under the scratch layer, the hidden content should be visible: 'Malak & Abdalla', '24.5.2026'" */}
           <motion.h1 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -56,18 +46,27 @@ export const RomanticScratchTemplate: React.FC<RomanticScratchTemplateProps> = (
           >
             {config.couple.brideName} <span className="text-[#D4AF37]">&</span> {config.couple.groomName}
           </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.9 }}
+            className="text-2xl md:text-3xl font-english-heading tracking-widest text-[#2D0A14]/60"
+          >
+            {config.event.date}
+          </motion.p>
         </div>
 
         {/* Scratch Interaction Area */}
-        <div className="w-full py-4">
+        <div className="w-full max-w-md mx-auto">
           <HeartScratchCard onComplete={handleScratchComplete} isRevealed={isRevealed}>
             <motion.div 
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               className="flex flex-col items-center space-y-4"
             >
-              <p className="text-xl md:text-2xl font-english-heading italic text-[#2D0A14]">
-                We're Getting Married!
+              <p className="text-2xl md:text-3xl font-english-heading text-[#2D0A14]">
+                {config.couple.brideName} & {config.couple.groomName}
               </p>
               <div className="h-[1px] w-12 bg-[#D4AF37]/40" />
               <p className="text-3xl md:text-4xl font-english-heading tracking-widest text-[#2D0A14]">
@@ -78,36 +77,26 @@ export const RomanticScratchTemplate: React.FC<RomanticScratchTemplateProps> = (
         </div>
 
         {/* Status Text (visible while not revealed) */}
-        {!isRevealed && (
-          <motion.p 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-sm italic text-[#D4AF37]/80 animate-pulse"
-          >
-            Scratch the heart to reveal the date
-          </motion.p>
-        )}
-
-        {/* CTA Buttons */}
-        <CTAButtons onRSVP={handleRSVP} onMoreDetails={handleMoreDetails} />
+        <AnimatePresence>
+          {!isRevealed && (
+            <motion.p 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              className="text-lg italic text-[#D4AF37] font-english-heading tracking-wide"
+            >
+              Scratch to reveal
+            </motion.p>
+          )}
+        </AnimatePresence>
 
         {/* Footer / Branding */}
-        <div className="pt-12">
-          <p className="text-[10px] uppercase tracking-[0.5em] text-[#D4AF37]/50">
+        <div className="pt-8">
+          <p className="text-[10px] uppercase tracking-[0.5em] text-[#D4AF37]/40">
             Veloura
           </p>
         </div>
       </motion.div>
-
-      {/* Demo Toggle (as requested) */}
-      <div className="fixed bottom-4 left-4 z-50">
-        <button 
-          onClick={() => setIsRevealed(!isRevealed)}
-          className="bg-[#2D0A14] text-white text-[10px] px-3 py-1 rounded-full opacity-30 hover:opacity-100 transition-opacity uppercase tracking-tighter"
-        >
-          Toggle Version: {isRevealed ? 'Revealed' : 'Scratch'}
-        </button>
-      </div>
     </div>
   );
 };
